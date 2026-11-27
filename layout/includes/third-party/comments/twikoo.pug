@@ -9,12 +9,16 @@ script.
         envId: '!{envId}',
         region: '!{region}',
         onCommentLoaded: function () {
+          // 顺序不能反：fancybox 会给图片套一层 <a href="原图" data-fancybox>，
+          // 若先初始化灯箱再改写链接，这层 a 也会被改成知乎中转页，灯箱就读不到原图了。
+          document.querySelectorAll('.tk-comments-container a').forEach(function (aEl) {
+            // 跳过包裹图片的链接、灯箱生成的链接、已处理过的中转链接
+            if (aEl.querySelector('img') || aEl.hasAttribute('data-fancybox')) return
+            const href = aEl.href
+            if (!href || href.startsWith(window.location.origin) || href.startsWith('https://link.zhihu.com/?target=')) return
+            aEl.href = 'https://link.zhihu.com/?target=' + encodeURIComponent(href)
+          })
           btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.vemoji)'))
-          document.querySelectorAll('.tk-comments-container a').forEach(function(aEl){
-            if(!aEl.href.startsWith(window.location.origin)){
-              aEl.href='https://link.zhihu.com/?target='+encodeURI(aEl.href);
-            }  
-          });
         }
       }, !{JSON.stringify(option)}))
     }
